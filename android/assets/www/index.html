@@ -361,10 +361,10 @@ body.error .title-wrap {
     <div class="title-sub" aria-hidden="true">WISH YOU A MERRY CHRISTMAS</div>
   </div>
   <div id="fallback">
-    <p>这个圣诞夜需要开启浏览器的 WebGL 图形加速才能点亮圣诞树。<br>请换用 Chrome / Edge 打开，或在浏览器设置中开启硬件加速。</p>
+    <p id="im3-nowebgl">这个圣诞夜需要开启浏览器的 WebGL 图形加速才能点亮圣诞树。<br>请换用 Chrome / Edge 打开，或在浏览器设置中开启硬件加速。</p>
   </div>
   <noscript>
-    <p style="position:fixed;inset:0;display:flex;align-items:center;justify-content:center;color:#d8c7a0;background:#02040a;font-family:sans-serif;text-align:center;padding:2rem;">请开启 JavaScript，圣诞树才会亮起来。</p>
+    <p id="im3-noscript" style="position:fixed;inset:0;display:flex;align-items:center;justify-content:center;color:#d8c7a0;background:#02040a;font-family:sans-serif;text-align:center;padding:2rem;">请开启 JavaScript，圣诞树才会亮起来。</p>
   </noscript>
 
   <script>
@@ -10807,7 +10807,7 @@ window.createChristmasOpening = (deps) => {
 
 })();
 </script>
-  <!-- ============ [M3][开始] interaction-module · 树内粒子流互动模块 v2 ============
+  <!-- ============ [M3][开始] interaction-module · 树内粒子流互动模块 v44 (zh/en) ============
        设计原则:
        1) 完全自包含 —— 仅此一个 script, DOM/CSS/变量全在自身 IIFE 作用域
        2) 真实接口联动 —— M3 运行时 hook THREE.WebGLRenderer.prototype.render, 捕获 M2 的
@@ -12280,6 +12280,7 @@ window.createChristmasOpening = (deps) => {
   /* v41: 手机界面改由 body.im3-mobile 驱动 (横竖屏同一套, 不再受宽度断点限制); 横屏同样缩成右上角迷你窗 */
   body.im3-mobile #im3-dock{left:0;right:0;bottom:10px;margin:0 auto;transform:none;width:max-content;max-width:calc(100vw - 12px);gap:4px;padding:6px 8px;flex-wrap:wrap;justify-content:center}
   body.im3-mobile .im3-btn{font-size:11px;padding:7px 10px}
+  body.im3-mobile #im3-btn-lang{padding:7px 8px}
   body.im3-mobile #im3-cam-panel{right:10px;top:calc(env(safe-area-inset-top,0px) + 10px);bottom:auto;width:104px;border-radius:10px;background:rgba(6,4,10,.62);border-color:rgba(246,231,194,.45);box-shadow:0 8px 22px rgba(0,0,0,.5)}
   body.im3-mobile #im3-cam-panel.visible{transform:none}
   body.im3-mobile #im3-cam-view{height:82px}
@@ -12304,6 +12305,242 @@ window.createChristmasOpening = (deps) => {
     document.head.appendChild(st);
   }
 
+
+  /* ================= 1b. 双语字典 (zh / en) ================= */
+  const I18N = {
+    zh: {
+      docTitle: "Merry Christmas · 发光圣诞树",
+      canvasAria: "极光雪夜中的发光圣诞树",
+      noWebGL: "这个圣诞夜需要开启浏览器的 WebGL 图形加速才能点亮圣诞树。<br>请换用 Chrome / Edge 打开，或在浏览器设置中开启硬件加速。",
+      noJS: "请开启 JavaScript，圣诞树才会亮起来。",
+      btnPhoto: "＋ 加入照片", btnPhotoTitle: "上传多张本地照片, 照片将融入圣诞树内部粒子流",
+      btnGesture: "✋ 手势控制", btnGestureTitle: "开启/关闭手势控制 (G)",
+      btnCam: "📷 镜头链接", btnCamTitle: "打开/关闭镜头预览与调试面板 (C)",
+      btnMouse: "🖱 鼠标互动", btnMouseTitle: "摄像头不可用时用鼠标/触屏互动 (M): 按住散开, 左右划动旋转找照片, 松开成树, 点击照片查看",
+      btnClear: "清空", btnClearTitle: "清空所有照片",
+      btnLang: "🌐 中文", btnLangTitle: "切换为 English (L)",
+      btnZoom: "🔍 放大查看", btnZoomBack: "🔍 还原大小", btnBack: "↩ 回到粒子流",
+      closeTitle: "关闭照片, 回到粒子流", imgAlt: "照片",
+      hudMode: "模式", hudGesture: "手势", hudReveal: "散开", hudCam: "摄像头",
+      hudModel: "模型", hudCmd: "场景指令",
+      hudEnvOk: "环境: 安全上下文 (HTTPS/localhost) · 摄像头可用",
+      hudEnvNo: "⚠ 需 HTTPS 或 localhost 才能使用摄像头与手势",
+      camNotStarted: "未启动", camUnavailable: "不可用 (需 HTTPS/localhost)",
+      modelNotLoaded: "未加载", dash: "—",
+      cmdPointer: "pointermove → 相机视角 ({x},{y})",
+      errImgSize: "图片尺寸无效", errImgDecode: "图片解码失败: {name}", errImgRead: "图片读取失败: {name}",
+      toastHoldToScatter: "按住空白处让粒子散开, 照片才会显露",
+      toastOpenToScatter: "握拳状态: 张开手掌让粒子散开, 照片才会显露",
+      wherePhoto: "照片",
+      toastAdded: "已加入 {n} 张照片 · 散开后点击照片聚焦, 再点放大 · 握合(握拳/松开)回到圣诞树",
+      toastSomeFailed: "有 {n} 个文件未能加入 (详见调试面板)",
+      toastCleared: "已清空所有照片",
+      cmdClickFocus: "点击选中 → 照片飞到中央聚焦",
+      cmdSelectFocus: "选中照片 → 飞到中央聚焦",
+      toastFocused: "照片已聚焦 · 再点一下/两指分开=放大 · 点空白/再次捏合=回到粒子流",
+      cmdZoomed: "照片放大查看 · 滚轮/再次点击=还原大小",
+      cmdRestoreFocus: "还原到聚焦大小",
+      cmdClosePhoto: "关闭照片 → 回到粒子流",
+      modelLoadingMjs: "加载中 ({name} .mjs)",
+      errNoExport: "导出缺失 FilesetResolver / HandLandmarker",
+      modelScriptReady: "脚本就绪 ({name}) · 解析 WASM",
+      errCdnAll: "MediaPipe 脚本在全部 CDN 加载失败 ({urls}): {msg}",
+      gpuFallback: "GPU 降级",
+      modelLoadingAll: "加载中 (CDN/WASM/模型)",
+      modelWasmReady: "WASM 就绪 ({src}) · 下载模型",
+      modelGpuReady: "GPU 就绪 ({src})",
+      modelGpuFail: "GPU 失败 · 切换 CPU",
+      modelCpuReady: "CPU 就绪 ({gpu}{src})",
+      errCpuModel: "CPU 模型加载失败: {msg}",
+      errBothModel: "模型加载失败 (GPU/CPU 均失败): {msg}",
+      modelFailed: "失败: {msg}",
+      modelGpuNoResult: "GPU 无结果 · 切换 CPU 识别…",
+      modelCpuSwitchFail: "GPU 无结果 · CPU 切换失败",
+      whereCpu: "CPU 识别",
+      errNeedSecure: "摄像头需要 HTTPS 或 localhost (当前: {url})",
+      errNoGetUserMedia: "当前浏览器不支持 navigator.mediaDevices.getUserMedia",
+      camRequesting: "请求权限中…",
+      camErrNotAllowed: "摄像头权限被拒绝 (请在浏览器地址栏允许摄像头)",
+      camErrPermissionDenied: "摄像头权限被拒绝",
+      camErrNotFound: "未找到可用摄像头",
+      camErrNotReadable: "摄像头被其他程序占用或无法读取",
+      camErrOverconstrained: "摄像头不支持所请求的分辨率",
+      camErrSecurity: "安全策略阻止摄像头访问",
+      camErrAbort: "摄像头启动被中止",
+      camUnknownErr: "未知错误",
+      camFailed: "失败: {n}", errCamStart: "摄像头启动失败: {msg}",
+      errVideoPlay: "视频播放失败: {msg}",
+      errVideoNotReady: "摄像头画面未就绪 (readyState={rs}, videoWidth={vw}, paused={p})",
+      camRunning: "运行中 {w}x{h}", camStopped: "已停止 (tracks 已释放)",
+      camPreviewOnly: "运行中 (仅预览, 手势已关)",
+      camPreviewHidden: "运行中 (手势识别中, 预览已隐藏)",
+      cmdReform: "握合 → 粒子旋涡卷回, 圣诞树再现",
+      toastReform: "握合 → 照片卷入旋涡, 圣诞树再现",
+      cmdOpenOrbit: "OPEN → 粒子散开, 照片在星河中环绕",
+      cmdOpenLaunch: "OPEN → 粒子发射飞出, 照片显露并环绕",
+      toastScatter: "粒子散开 → 照片在星河中环绕",
+      toastNoPhoto: "还没有照片, 请点「＋ 加入照片」",
+      toastNoPhotoAdd: "还没有照片 · 点「＋ 加入照片」添加",
+      cmdPinchShrink: "再次捏合 → 照片缩小到聚焦大小",
+      cmdPinchFlow: "再次捏合 → 照片回到粒子流",
+      toastEnlarged: "照片已放大 · 再次捏合可还原",
+      cmdStayEnlarged: "照片保持放大",
+      cmdStopGesture: "停止手势输入 ({g})",
+      previewCamNotReady: "摄像头未就绪",
+      previewModelUnavailable: "手势模型不可用",
+      previewModelLoading: "模型加载中…",
+      previewHandTracking: "手部识别",
+      previewNoHand: "未检测到手",
+      previewShowHand: "手入镜即可识别",
+      wherePhotoFlow: "树内照片流",
+      errWhereDetect: "识别 (第 {n} 次)",
+      whereGesture: "手势处理",
+      cmdGestureOff: "手势控制已关闭 · 识别循环停止",
+      toastGestureOff: "手势控制已关闭",
+      toastLoadingWait: "正在加载手势模型, 请稍候…",
+      toastLoadingBoth: "正在加载手势模型与摄像头…",
+      errModelTimeout: "手势模型加载超时",
+      errCamTimeout: "摄像头启动超时 (未授权或设备不可用)",
+      cmdGestureOn: "手势已开启 · 张掌=散开 / 保持张掌=聚焦 / 握拳=树再现 / 捏合=选中 / 两指分开=放大",
+      toastGestureOn: "手势已开启",
+      hintGesture: "✋ 张掌=散开看照片 · 保持张掌=聚焦一张 · 握拳=旋涡聚合、圣诞树再现 · 捏合=选中/还原 · 两指分开=放大",
+      whereGestureOn: "手势开启",
+      toastGestureFallback: "摄像头/手势不可用, 已自动切换为 🖱 鼠标互动 · 按住左键散开看照片, 松开成树",
+      toastGestureUnavailable: "手势不可用: {msg}",
+      cmdMouseOn: "鼠标互动已开启 · 按住左键/空格=散开, 左右划动=旋转粒子与照片找图, 松开=树再现, 点击照片=聚焦",
+      toastMouseOn: "鼠标互动已开启 · 按住左键散开看照片, 左右划动旋转找图, 松开聚合成树",
+      hintMouse: "🖱 按住左键 / 空格 = 散开看照片 · 左右划动 = 快速旋转粒子与照片找图 · 松开 = 圣诞树再现 · 点击照片 = 聚焦/放大 · 点击空白 = 回到圣诞树 · 滚轮 = 放大还原",
+      cmdMouseOff: "鼠标互动已关闭",
+      whereCamOn: "镜头开启",
+      toastCamUnavailable: "镜头不可用: {msg}{tip}",
+      camTipMouse: " · 可点「🖱 鼠标互动」继续",
+      cmdReady: "互动已就绪 · ✋ 手势控制 或 🖱 鼠标互动 均可开始",
+      hintReadyTouch: "👆 单指左右划动 = 旋转星星礼物与照片找图 · 按住屏幕 = 散开 · 点照片 = 聚焦 · ✋ 也可开手势控制",
+      hintReadyDesktop: "✋ 点「手势控制」张开手掌互动　·　🖱 或点「鼠标互动」: 按住左键散开看照片、左右划动旋转找图、松开树再现",
+      toastLang: "已切换为简体中文",
+    },
+    en: {
+      docTitle: "Merry Christmas · Glowing Christmas Tree",
+      canvasAria: "A glowing Christmas tree on an aurora snowy night",
+      noWebGL: "This Christmas night needs WebGL hardware acceleration to light up the tree.<br>Open it in Chrome / Edge, or enable hardware acceleration in your browser settings.",
+      noJS: "Please enable JavaScript to light up the Christmas tree.",
+      btnPhoto: "+ Add Photos", btnPhotoTitle: "Upload local photos; they will flow inside the tree as glowing particles",
+      btnGesture: "✋ Hand Gestures", btnGestureTitle: "Turn hand gesture control on/off (G)",
+      btnCam: "📷 Camera Link", btnCamTitle: "Open/close the camera preview and debug panel (C)",
+      btnMouse: "🖱 Mouse Mode", btnMouseTitle: "Interact without a camera (M): hold to scatter, swipe to rotate, release to reform the tree, click a photo to focus",
+      btnClear: "Clear", btnClearTitle: "Remove all photos",
+      btnLang: "🌐 EN", btnLangTitle: "Switch to Simplified Chinese (L)",
+      btnZoom: "🔍 Zoom In", btnZoomBack: "🔍 Zoom Out", btnBack: "↩ Back to Flow",
+      closeTitle: "Close photo and return to the particle flow", imgAlt: "Photo",
+      hudMode: "Mode", hudGesture: "Gesture", hudReveal: "Scatter", hudCam: "Camera",
+      hudModel: "Model", hudCmd: "Action",
+      hudEnvOk: "Environment: secure context (HTTPS/localhost) · camera available",
+      hudEnvNo: "⚠ HTTPS or localhost is required for camera and gestures",
+      camNotStarted: "Not started", camUnavailable: "Unavailable (HTTPS/localhost required)",
+      modelNotLoaded: "Not loaded", dash: "—",
+      cmdPointer: "pointermove → camera view ({x},{y})",
+      errImgSize: "Invalid image dimensions", errImgDecode: "Failed to decode image: {name}", errImgRead: "Failed to read image: {name}",
+      toastHoldToScatter: "Hold the empty area to scatter the particles and reveal photos",
+      toastOpenToScatter: "Fist detected: open your hand to scatter the particles and reveal photos",
+      wherePhoto: "Photos",
+      toastAdded: "Added {n} photo(s) · scatter, then click a photo to focus and zoom · make a fist or release to reform the tree",
+      toastSomeFailed: "{n} file(s) could not be added (see the debug panel)",
+      toastCleared: "All photos cleared",
+      cmdClickFocus: "Click to select → photo flies to center",
+      cmdSelectFocus: "Photo selected → flying to center",
+      toastFocused: "Photo focused · click again / spread two fingers to zoom · click empty space / pinch again to return",
+      cmdZoomed: "Photo zoomed · scroll or click again to zoom out",
+      cmdRestoreFocus: "Restored to focus size",
+      cmdClosePhoto: "Photo closed → back to the particle flow",
+      modelLoadingMjs: "Loading ({name} .mjs)",
+      errNoExport: "Missing exports: FilesetResolver / HandLandmarker",
+      modelScriptReady: "Script ready ({name}) · loading WASM",
+      errCdnAll: "Failed to load the MediaPipe script from all CDNs ({urls}): {msg}",
+      gpuFallback: "GPU fallback",
+      modelLoadingAll: "Loading (CDN/WASM/model)",
+      modelWasmReady: "WASM ready ({src}) · downloading model",
+      modelGpuReady: "GPU ready ({src})",
+      modelGpuFail: "GPU failed · switching to CPU",
+      modelCpuReady: "CPU ready ({gpu}{src})",
+      errCpuModel: "CPU model failed to load: {msg}",
+      errBothModel: "Model failed to load (GPU and CPU): {msg}",
+      modelFailed: "Failed: {msg}",
+      modelGpuNoResult: "No GPU results · switching to CPU…",
+      modelCpuSwitchFail: "No GPU results · CPU fallback failed",
+      whereCpu: "CPU detection",
+      errNeedSecure: "Camera requires HTTPS or localhost (current: {url})",
+      errNoGetUserMedia: "This browser does not support navigator.mediaDevices.getUserMedia",
+      camRequesting: "Requesting permission…",
+      camErrNotAllowed: "Camera permission denied (allow the camera in the address bar)",
+      camErrPermissionDenied: "Camera permission denied",
+      camErrNotFound: "No camera found",
+      camErrNotReadable: "Camera is busy or cannot be read",
+      camErrOverconstrained: "Camera does not support the requested resolution",
+      camErrSecurity: "Security policy blocked camera access",
+      camErrAbort: "Camera startup was aborted",
+      camUnknownErr: "Unknown error",
+      camFailed: "Failed: {n}", errCamStart: "Camera failed to start: {msg}",
+      errVideoPlay: "Video playback failed: {msg}",
+      errVideoNotReady: "Camera frame not ready (readyState={rs}, videoWidth={vw}, paused={p})",
+      camRunning: "Running {w}x{h}", camStopped: "Stopped (tracks released)",
+      camPreviewOnly: "Running (preview only, gestures off)",
+      camPreviewHidden: "Running (gestures active, preview hidden)",
+      cmdReform: "Fist → particles swirl back, the tree returns",
+      toastReform: "Fist → photos swirl in, the tree returns",
+      cmdOpenOrbit: "OPEN → particles scatter, photos orbit in the starfield",
+      cmdOpenLaunch: "OPEN → particles burst outward, photos appear and orbit",
+      toastScatter: "Particles scattered → photos orbit in the starfield",
+      toastNoPhoto: "No photos yet · click '+ Add Photos'",
+      toastNoPhotoAdd: "No photos yet · click '+ Add Photos' to add some",
+      cmdPinchShrink: "Pinch again → shrink back to focus size",
+      cmdPinchFlow: "Pinch again → return to the particle flow",
+      toastEnlarged: "Photo enlarged · pinch again to restore",
+      cmdStayEnlarged: "Photo stays enlarged",
+      cmdStopGesture: "Gesture input stopped ({g})",
+      previewCamNotReady: "Camera not ready",
+      previewModelUnavailable: "Hand model unavailable",
+      previewModelLoading: "Loading model…",
+      previewHandTracking: "Tracking hand",
+      previewNoHand: "No hand detected",
+      previewShowHand: "Show your hand to begin",
+      wherePhotoFlow: "Tree photo flow",
+      errWhereDetect: "Detection (#{n})",
+      whereGesture: "Gesture processing",
+      cmdGestureOff: "Gesture control off · detection loop stopped",
+      toastGestureOff: "Gesture control off",
+      toastLoadingWait: "Loading the hand model, please wait…",
+      toastLoadingBoth: "Loading the hand model and camera…",
+      errModelTimeout: "Hand model loading timed out",
+      errCamTimeout: "Camera start timed out (permission denied or device unavailable)",
+      cmdGestureOn: "Gestures on · open palm=scatter / hold palm=focus / fist=reform tree / pinch=select / spread=zoom",
+      toastGestureOn: "Gestures on",
+      hintGesture: "✋ Open palm=scatter · hold palm=focus one photo · fist=reform tree · pinch=select/restore · spread two fingers=zoom",
+      whereGestureOn: "Starting gestures",
+      toastGestureFallback: "Camera/gestures unavailable · switched to 🖱 Mouse Mode · hold left button to scatter, release to reform the tree",
+      toastGestureUnavailable: "Gestures unavailable: {msg}",
+      cmdMouseOn: "Mouse Mode on · hold left button/Space=scatter, swipe left/right=rotate to find photos, release=reform tree, click photo=focus",
+      toastMouseOn: "Mouse Mode on · hold to scatter, swipe to rotate, release to reform the tree",
+      hintMouse: "🖱 Hold left button / Space=scatter · swipe left/right=rotate to find photos · release=reform tree · click photo=focus/zoom · click empty space=back to tree · scroll=zoom",
+      cmdMouseOff: "Mouse Mode off",
+      whereCamOn: "Opening camera",
+      toastCamUnavailable: "Camera unavailable: {msg}{tip}",
+      camTipMouse: " · click '🖱 Mouse Mode' to continue",
+      cmdReady: "Ready · start with ✋ Hand Gestures or 🖱 Mouse Mode",
+      hintReadyTouch: "👆 Swipe left/right=rotate ornaments and photos · hold screen=scatter · tap photo=focus · ✋ gestures also available",
+      hintReadyDesktop: "✋ Click 'Hand Gestures' to interact with an open palm · or 🖱 click 'Mouse Mode': hold to scatter, swipe to rotate, release to reform the tree",
+      toastLang: "Switched to English",
+    },
+  };
+  let LANG = "zh";
+  try { const _savedLang = localStorage.getItem("m3_lang"); if (_savedLang === "en" || _savedLang === "zh") LANG = _savedLang; } catch (e) {}
+  function L(key, vars) {
+    const d = I18N[LANG] || I18N.zh;
+    let s = d[key] !== undefined ? d[key] : (I18N.zh[key] !== undefined ? I18N.zh[key] : key);
+    if (vars) for (const k in vars) s = s.split("{" + k + "}").join(String(vars[k]));
+    return s;
+  }
+  const HUD_LABEL_KEYS = ["hudMode", "hudGesture", "hudReveal", "hudCam", "hudModel", "hudCmd"];
+
   /* ================= 2. 私有状态 ================= */
   const S = {
     photos: [], photoSeq: 0,
@@ -12318,7 +12555,7 @@ window.createChristmasOpening = (deps) => {
     gesture: "NO HAND", stable: "NO HAND", stableN: 0,
     prevGesture: "NO HAND", lastActionAt: 0, pinchHeld: false, spreadHeld: false,
     lastCmd: "—", lastCmdAt: 0,
-    camStatus: "未启动", modelStatus: "未加载", errText: "",
+    camStatus: "未启动", modelStatus: "未加载", errText: "", i18n: {},
     // 交互状态机
     mode: ST.TREE,
     reveal: 0,           // M3 侧平滑值 -> 写 TreeBridge(注入的 uTreeReveal uniform)
@@ -12358,12 +12595,14 @@ window.createChristmasOpening = (deps) => {
       const dock = document.createElement("div");
       dock.id = "im3-dock";
       dock.innerHTML =
-        '<button class="im3-btn" id="im3-btn-photo" title="上传多张本地照片, 照片将融入圣诞树内部粒子流">＋ 加入照片</button>' +
+        '<button class="im3-btn" id="im3-btn-photo"></button>' +
         '<span class="im3-sep"></span>' +
-        '<button class="im3-btn" id="im3-btn-gesture" title="开启/关闭手势控制 (G)">✋ 手势控制</button>' +
-        '<button class="im3-btn" id="im3-btn-cam" title="打开/关闭镜头预览与调试面板 (C)">📷 镜头链接</button>' +
-        '<button class="im3-btn" id="im3-btn-mouse" title="摄像头不可用时用鼠标/触屏互动 (M): 按住散开, 左右划动旋转找照片, 松开成树, 点击照片查看">🖱 鼠标互动</button>' +
-        '<button class="im3-btn" id="im3-btn-clear" title="清空所有照片">清空</button>' +
+        '<button class="im3-btn" id="im3-btn-gesture"></button>' +
+        '<button class="im3-btn" id="im3-btn-cam"></button>' +
+        '<button class="im3-btn" id="im3-btn-mouse"></button>' +
+        '<button class="im3-btn" id="im3-btn-clear"></button>' +
+        '<span class="im3-sep"></span>' +
+        '<button class="im3-btn" id="im3-btn-lang"></button>' +
         '<input type="file" id="im3-file-input" multiple accept="image/*">';
       document.body.appendChild(dock);
     }
@@ -12379,7 +12618,7 @@ window.createChristmasOpening = (deps) => {
     }
     if (!$("im3-close")) {
       const cl = document.createElement("div");
-      cl.id = "im3-close"; cl.textContent = "×"; cl.title = "关闭照片, 回到粒子流";
+      cl.id = "im3-close"; cl.textContent = "×"; cl.title = L("closeTitle");
       cl.addEventListener("click", closeFocused);
       document.body.appendChild(cl);
     }
@@ -12387,8 +12626,8 @@ window.createChristmasOpening = (deps) => {
       const fb = document.createElement("div");
       fb.id = "im3-focus-bar";
       fb.innerHTML =
-        '<button class="im3-fbtn" id="im3-fbtn-zoom">🔍 放大查看</button>' +
-        '<button class="im3-fbtn" id="im3-fbtn-back">↩ 回到粒子流</button>';
+        '<button class="im3-fbtn" id="im3-fbtn-zoom"></button>' +
+        '<button class="im3-fbtn" id="im3-fbtn-back"></button>';
       document.body.appendChild(fb);
     }
     if (!$("im3-flare")) {
@@ -12405,12 +12644,12 @@ window.createChristmasOpening = (deps) => {
       panel.innerHTML =
         '<div id="im3-cam-view"><div id="im3-cam-stage"></div><canvas id="im3-cam-canvas" width="320" height="240"></canvas></div>' +
         '<div id="im3-hud">' +
-          '<div class="im3-hud-row"><span>模式</span><b id="im3-hud-mode">TREE</b></div>' +
-          '<div class="im3-hud-row"><span>手势</span><b id="im3-hud-gesture">NO HAND</b></div>' +
-          '<div class="im3-hud-row"><span>散开</span><b id="im3-hud-reveal">0.00</b></div>' +
-          '<div class="im3-hud-row"><span>摄像头</span><b id="im3-hud-cam">未启动</b></div>' +
-          '<div class="im3-hud-row"><span>模型</span><b id="im3-hud-model">未加载</b></div>' +
-          '<div class="im3-hud-row"><span>场景指令</span><b id="im3-hud-cmd">—</b></div>' +
+          '<div class="im3-hud-row"><span></span><b id="im3-hud-mode">TREE</b></div>' +
+          '<div class="im3-hud-row"><span></span><b id="im3-hud-gesture">NO HAND</b></div>' +
+          '<div class="im3-hud-row"><span></span><b id="im3-hud-reveal">0.00</b></div>' +
+          '<div class="im3-hud-row"><span></span><b id="im3-hud-cam"></b></div>' +
+          '<div class="im3-hud-row"><span></span><b id="im3-hud-model"></b></div>' +
+          '<div class="im3-hud-row"><span></span><b id="im3-hud-cmd"></b></div>' +
           '<div id="im3-hud-error"></div>' +
           '<div id="im3-hud-env"></div>' +
         '</div>';
@@ -12430,29 +12669,45 @@ window.createChristmasOpening = (deps) => {
       const t = document.createElement("div"); t.id = "im3-toast";
       document.body.appendChild(t);
     }
-    const env = $("im3-hud-env");
-    if (env) env.textContent = isSecure
-      ? "环境: 安全上下文 (HTTPS/localhost) · 摄像头可用"
-      : "⚠ 需 HTTPS 或 localhost 才能使用摄像头与手势";
+    applyLang(LANG, true);
   }
 
   /* ================= 4. 调试面板 / 提示 ================= */
   let toastTimer = 0;
-  function toast(msg) {
+  function renderToast() {
+    const t = $("im3-toast");
+    if (t && S.i18n.toast) t.textContent = L(S.i18n.toast[0], S.i18n.toast[1]);
+  }
+  function toast(key, vars) {
+    S.i18n.toast = [key, vars];
+    renderToast();
     const t = $("im3-toast"); if (!t) return;
-    t.textContent = msg; t.classList.add("show");
+    t.classList.add("show");
     clearTimeout(toastTimer);
     toastTimer = setTimeout(() => t.classList.remove("show"), 3400);
   }
   let hintTimer = 0;
-  function showHint(msg, ms) {
+  function renderHint() {
+    const h = $("im3-hint");
+    if (h && S.i18n.hint) h.textContent = L(S.i18n.hint[0], S.i18n.hint[1]);
+  }
+  function showHint(key, vars, ms) {
+    if (typeof vars === "number") { ms = vars; vars = null; }
+    S.i18n.hint = [key, vars];
+    renderHint();
     const h = $("im3-hint"); if (!h) return;
-    h.textContent = msg; h.classList.add("show");
+    h.classList.add("show");
     clearTimeout(hintTimer);
     if (ms) hintTimer = setTimeout(() => h.classList.remove("show"), ms);
   }
-  function setCamStatus(s)   { S.camStatus = s;   const e = $("im3-hud-cam");    if (e) e.textContent = s; }
-  function setModelStatus(s) { S.modelStatus = s; const e = $("im3-hud-model");  if (e) e.textContent = s; }
+  function setCamStatus(key, vars) {
+    S.i18n.cam = [key, vars]; S.camStatus = L(key, vars);
+    const e = $("im3-hud-cam"); if (e) e.textContent = S.camStatus;
+  }
+  function setModelStatus(key, vars) {
+    S.i18n.model = [key, vars]; S.modelStatus = L(key, vars);
+    const e = $("im3-hud-model"); if (e) e.textContent = S.modelStatus;
+  }
   function setGesture(s)     { S.gesture = s;     const e = $("im3-hud-gesture");if (e) e.textContent = s; }
   function setMode(m) {
     S.mode = m;
@@ -12462,13 +12717,14 @@ window.createChristmasOpening = (deps) => {
     const e = $("im3-hud-mode"); if (e) e.textContent = m;
     const r = $("im3-hud-reveal"); if (r) r.textContent = S.reveal.toFixed(2);
   }
-  function setCmd(s) {
-    S.lastCmd = s; S.lastCmdAt = performance.now();
-    const e = $("im3-hud-cmd"); if (e) e.textContent = s;
+  function setCmd(key, vars) {
+    S.i18n.cmd = [key, vars]; S.lastCmd = L(key, vars); S.lastCmdAt = performance.now();
+    const e = $("im3-hud-cmd"); if (e) e.textContent = S.lastCmd;
   }
-  function reportError(where, err) {
+  function reportError(where, err, vars) {
     const msg = (err && (err.message || err.name)) ? (err.message || err.name) : String(err);
-    S.errText = "[" + where + "] " + msg;
+    S.i18n.err = [where, err, vars];
+    S.errText = "[" + L(where, vars) + "] " + msg;
     const e = $("im3-hud-error");
     if (e) { e.textContent = S.errText; e.classList.add("show"); }
     console.error("[M3] " + S.errText);
@@ -12476,8 +12732,42 @@ window.createChristmasOpening = (deps) => {
     if (p && !p.classList.contains("visible") && (S.camOn || S.gestureOn)) p.classList.add("visible");
   }
   function clearError() {
-    S.errText = "";
+    S.errText = ""; delete S.i18n.err;
     const e = $("im3-hud-error"); if (e) { e.textContent = ""; e.classList.remove("show"); }
+  }
+  function renderI18n() {
+    if (S.i18n.cam)   setCamStatus(S.i18n.cam[0], S.i18n.cam[1]);
+    if (S.i18n.model) setModelStatus(S.i18n.model[0], S.i18n.model[1]);
+    if (S.i18n.cmd)   setCmd(S.i18n.cmd[0], S.i18n.cmd[1]);
+    renderToast(); renderHint();
+    if (S.i18n.err && $("im3-hud-error")) reportError(S.i18n.err[0], S.i18n.err[1], S.i18n.err[2]);
+    const zl = $("im3-fbtn-zoom"); if (zl) zl.textContent = S.mode === ST.ENLARGED ? L("btnZoomBack") : L("btnZoom");
+  }
+  function applyLang(lang, initial) {
+    LANG = (lang === "en") ? "en" : "zh";
+    try { localStorage.setItem("m3_lang", LANG); } catch (e) {}
+    document.documentElement.lang = LANG === "zh" ? "zh-CN" : "en";
+    document.title = L("docTitle");
+    const sc = $("scene"); if (sc) sc.setAttribute("aria-label", L("canvasAria"));
+    const nw = $("im3-nowebgl"); if (nw) nw.innerHTML = L("noWebGL");
+    try { const nj = $("im3-noscript"); if (nj) nj.innerHTML = L("noJS"); } catch (e) {}
+    const txt = (id, s) => { const e = $(id); if (e) e.textContent = s; };
+    const tit = (id, s) => { const e = $(id); if (e) e.title = s; };
+    txt("im3-btn-photo", L("btnPhoto"));   tit("im3-btn-photo", L("btnPhotoTitle"));
+    txt("im3-btn-gesture", L("btnGesture")); tit("im3-btn-gesture", L("btnGestureTitle"));
+    txt("im3-btn-cam", L("btnCam"));       tit("im3-btn-cam", L("btnCamTitle"));
+    txt("im3-btn-mouse", L("btnMouse"));   tit("im3-btn-mouse", L("btnMouseTitle"));
+    txt("im3-btn-clear", L("btnClear"));   tit("im3-btn-clear", L("btnClearTitle"));
+    txt("im3-btn-lang", L("btnLang"));     tit("im3-btn-lang", L("btnLangTitle"));
+    txt("im3-fbtn-zoom", S.mode === ST.ENLARGED ? L("btnZoomBack") : L("btnZoom"));
+    txt("im3-fbtn-back", L("btnBack"));
+    tit("im3-close", L("closeTitle"));
+    const rows = document.querySelectorAll("#im3-hud .im3-hud-row");
+    rows.forEach((r, i) => { const s = r.querySelector("span"); if (s && HUD_LABEL_KEYS[i]) s.textContent = L(HUD_LABEL_KEYS[i]); });
+    const env = $("im3-hud-env"); if (env) env.textContent = L(isSecure ? "hudEnvOk" : "hudEnvNo");
+    const lb = $("im3-btn-lang"); if (lb) lb.classList.toggle("active", LANG === "en");
+    renderI18n();
+    if (!initial) toast("toastLang");
   }
 
   /* ================= 5. 场景事件桥 =================
@@ -12493,7 +12783,7 @@ window.createChristmasOpening = (deps) => {
   }
   function driveView(x, y) {
     firePointer("pointermove", x, y, 0);
-    setCmd("pointermove → 相机视角 (" + Math.round(x) + "," + Math.round(y) + ")");
+    setCmd("cmdPointer", { x: Math.round(x), y: Math.round(y) });
   }
   function mapToViewport(nx, ny) {
     if (!isFinite(nx) || !isFinite(ny)) return { x: W() * 0.5, y: H() * 0.5 };
@@ -12515,7 +12805,7 @@ window.createChristmasOpening = (deps) => {
         img.onload = () => {
           try {
             const sw0 = img.naturalWidth, sh0 = img.naturalHeight;
-            if (!sw0 || !sh0) { reject(new Error("图片尺寸无效")); return; }
+            if (!sw0 || !sh0) { reject(new Error(L("errImgSize"))); return; }
             const long0 = Math.max(sw0, sh0);
             const MIN_EDGE = 2048;                     // 小图也放大到 2K 级, 放大查看时不再被浏览器双线性拉糊
             let scale = 1, mode = 0;                   // mode: -1 下采样, +1 放大, 0 原样
@@ -12569,10 +12859,10 @@ window.createChristmasOpening = (deps) => {
             reject(err);
           }
         };
-        img.onerror = () => reject(new Error("图片解码失败: " + (file.name || "")));
+        img.onerror = () => reject(new Error(L("errImgDecode", { name: file.name || "" })));
         img.src = e.target.result;
       };
-      reader.onerror = () => reject(new Error("图片读取失败: " + (file.name || "")));
+      reader.onerror = () => reject(new Error(L("errImgRead", { name: file.name || "" })));
       reader.readAsDataURL(file);
     });
   }
@@ -12584,7 +12874,7 @@ window.createChristmasOpening = (deps) => {
     el.className = "im3-item";
     const card = document.createElement("div");
     card.className = "im3-card";
-    const img = document.createElement("img"); img.src = src; img.alt = "照片"; img.draggable = false;
+    const img = document.createElement("img"); img.src = src; img.alt = L("imgAlt"); img.draggable = false;
     const cap = document.createElement("div"); cap.className = "im3-cap"; cap.textContent = "Merry Christmas";
     card.appendChild(img); card.appendChild(cap);
     el.appendChild(card);
@@ -12597,7 +12887,7 @@ window.createChristmasOpening = (deps) => {
       if (!S.active) return;
       if (S.suppressClick) { S.suppressClick = false; return; }   // v22: 刚划动完不触发点击选中
       if (S.mode === ST.TREE) {
-        toast(S.mouseMode ? "按住空白处让粒子散开, 照片才会显露" : "握拳状态: 张开手掌让粒子散开, 照片才会显露");
+        toast(S.mouseMode ? "toastHoldToScatter" : "toastOpenToScatter");
         return;
       }
       if (S.selected === it) {
@@ -12640,10 +12930,10 @@ window.createChristmasOpening = (deps) => {
     for (const f of files) {
       if (!f || !/^image\//.test(f.type || "")) { fail++; continue; }
       try { addPhoto(await compress(f)); ok++; }
-      catch (e) { fail++; reportError("照片", e); }
+      catch (e) { fail++; reportError("wherePhoto", e); }
     }
-    if (ok) toast("已加入 " + ok + " 张照片 · 散开后点击照片聚焦, 再点放大 · 握合(握拳/松开)回到圣诞树");
-    if (fail) toast("有 " + fail + " 个文件未能加入 (详见调试面板)");
+    if (ok) toast("toastAdded", { n: ok });
+    if (fail) toast("toastSomeFailed", { n: fail });
   }
 
   function clearPhotos() {
@@ -12652,7 +12942,7 @@ window.createChristmasOpening = (deps) => {
     for (const it of S.photos) { if (it.el && it.el.parentNode) it.el.parentNode.removeChild(it.el); }
     S.photos = [];
     setMode(ST.TREE); setReveal(0);
-    toast("已清空所有照片");
+    toast("toastCleared");
   }
 
   // 世界坐标: 树内螺旋轨迹 (高度 t 循环, 半径随树轮廓收缩, 角度随时间旋转)
@@ -12708,8 +12998,8 @@ window.createChristmasOpening = (deps) => {
     setMode(ST.SELECTING);
     const T = tree();
     S.selTarget = { x: 0, y: T.baseY + T.height * 0.62, z: T.maxRadius * 0.5 };
-    setCmd(immediate ? "点击选中 → 照片飞到中央聚焦" : "选中照片 → 飞到中央聚焦");
-    toast("照片已聚焦 · 再点一下/两指分开=放大 · 点空白/再次捏合=回到粒子流");
+    setCmd(immediate ? "cmdClickFocus" : "cmdSelectFocus");
+    toast("toastFocused");
   }
 
   function enlargePhoto() {
@@ -12717,7 +13007,7 @@ window.createChristmasOpening = (deps) => {
     setMode(ST.ENLARGED);
     $("im3-backdrop").classList.add("show");
     $("im3-close").classList.add("show");
-    setCmd("照片放大查看 · 滚轮/再次点击=还原大小");
+    setCmd("cmdZoomed");
   }
 
   function shrinkToSelected() {
@@ -12725,7 +13015,7 @@ window.createChristmasOpening = (deps) => {
     setMode(ST.SELECTED);
     $("im3-backdrop").classList.remove("show");
     $("im3-close").classList.remove("show");
-    setCmd("还原到聚焦大小");
+    setCmd("cmdRestoreFocus");
   }
 
   function releasePhoto() {
@@ -12740,7 +13030,7 @@ window.createChristmasOpening = (deps) => {
     if (S.selected) { S.selected.focus = 0; S.selected.frozen = false; }
     S.selected = null; S.selTarget = null;
     if (S.active && S.mode !== ST.TREE) setMode(ST.REVEAL);
-    setCmd("关闭照片 → 回到粒子流");
+    setCmd("cmdClosePhoto");
   }
 
   let lastZoomLabel = "";
@@ -12935,10 +13225,10 @@ window.createChristmasOpening = (deps) => {
     const bx = clamp(it.rx, 96, vw - 96);
     const by = clamp(it.ry + it.curH * 0.5 + 14, 40, vh - 96);
     bar.style.transform = "translate3d(" + bx.toFixed(0) + "px," + by.toFixed(0) + "px,0) translate(-50%,0)";
-    const zl = S.mode === ST.ENLARGED ? "还原大小" : "放大查看";
+    const zl = S.mode === ST.ENLARGED ? L("btnZoomBack") : L("btnZoom");
     if (zl !== lastZoomLabel) {
       lastZoomLabel = zl;
-      const zb = $("im3-fbtn-zoom"); if (zb) zb.textContent = "🔍 " + zl;
+      const zb = $("im3-fbtn-zoom"); if (zb) zb.textContent = zl;
     }
   }
 
@@ -12964,30 +13254,31 @@ window.createChristmasOpening = (deps) => {
     let lastErr = null;
     for (const c of CDN_SOURCES) {
       try {
-        setModelStatus("加载中 (" + c.name + " .mjs)");
+        setModelStatus("modelLoadingMjs", { name: c.name });
         const mod = await import(c.base + "/vision_bundle.mjs");
         if (!mod.FilesetResolver || !mod.HandLandmarker)
-          throw new Error("导出缺失 FilesetResolver / HandLandmarker");
+          throw new Error(L("errNoExport"));
         S.vision = mod; S.visionSource = c.name; S.wasmBase = c.base + "/wasm";
-        setModelStatus("脚本就绪 (" + c.name + ") · 解析 WASM");
+        setModelStatus("modelScriptReady", { name: c.name });
         return mod;
       } catch (e) {
         lastErr = e;
         console.warn("[M3] CDN " + c.name + " 加载失败:", e);
       }
     }
-    throw new Error("MediaPipe 脚本在全部 CDN 加载失败 (" +
-      CDN_SOURCES.map((c) => c.name).join(" / ") + "): " +
-      (lastErr && (lastErr.message || lastErr.name) ? (lastErr.message || lastErr.name) : String(lastErr)));
+    throw new Error(L("errCdnAll", {
+      urls: CDN_SOURCES.map((c) => c.name).join(" / "),
+      msg: (lastErr && (lastErr.message || lastErr.name) ? (lastErr.message || lastErr.name) : String(lastErr)),
+    }));
   }
   async function ensureLandmarker(onlyCpu) {
     if (S.landmarker) return;
     if (S.modelPromise) return S.modelPromise;
-    setModelStatus("加载中 (CDN/WASM/模型)");
+    setModelStatus("modelLoadingAll");
     S.modelPromise = (async () => {
       await loadVisionLib();
       const fileset = await S.vision.FilesetResolver.forVisionTasks(S.wasmBase);
-      setModelStatus("WASM 就绪 (" + S.visionSource + ") · 下载模型");
+      setModelStatus("modelWasmReady", { src: S.visionSource });
       const opt = {
         runningMode: "VIDEO", numHands: 1,
         // v18: 手势捕捉灵敏度提高, 三项置信度 0.5 -> 0.32 (手部偏远/部分出画也更易被捕捉与保持跟踪)
@@ -13001,30 +13292,30 @@ window.createChristmasOpening = (deps) => {
         try {
           S.landmarker = await make("GPU");
           S.cpuMode = false;
-          setModelStatus("GPU 就绪 (" + S.visionSource + ")");
+          setModelStatus("modelGpuReady", { src: S.visionSource });
           return;
         } catch (gpuErr) {
           console.warn("[M3] GPU delegate 失败, 切换 CPU:", gpuErr);
-          setModelStatus("GPU 失败 · 切换 CPU");
+          setModelStatus("modelGpuFail");
         }
       }
       try {
         S.landmarker = await make("CPU");
         S.cpuMode = true;
-        setModelStatus("CPU 就绪 (" + (onlyCpu ? "" : "GPU 降级, ") + S.visionSource + ")");
+        setModelStatus("modelCpuReady", { gpu: (onlyCpu ? "" : L("gpuFallback") + ", "), src: S.visionSource });
       } catch (cpuErr) {
-        throw new Error((onlyCpu ? "CPU 模型加载失败: " : "模型加载失败 (GPU/CPU 均失败): ") + (cpuErr.message || cpuErr.name || cpuErr));
+        throw new Error(L(onlyCpu ? "errCpuModel" : "errBothModel", { msg: (cpuErr.message || cpuErr.name || cpuErr) }));
       }
     })();
     try { await S.modelPromise; }
-    catch (e) { setModelStatus("失败: " + (e.message || e.name)); throw e; }
+    catch (e) { setModelStatus("modelFailed", { msg: (e.message || e.name) }); throw e; }
     finally { S.modelPromise = null; }
   }
   // v41: 部分安卓 WebView 的 GPU delegate 能"就绪"却永远返回 0 只手 —— 持续无结果就自动重建 CPU 版识别
   function switchToCpu() {
     if (S.cpuMode || S.switching || S.cpuFail) return;
     S.switching = true;
-    setModelStatus("GPU 无结果 · 切换 CPU 识别…");
+    setModelStatus("modelGpuNoResult");
     (async () => {
       try {
         const old = S.landmarker; S.landmarker = null;
@@ -13035,8 +13326,8 @@ window.createChristmasOpening = (deps) => {
         console.log("[M3] gesture recognizer switched to CPU delegate");
       } catch (e) {
         S.cpuFail = true;
-        setModelStatus("GPU 无结果 · CPU 切换失败");
-        reportError("CPU 识别", e);
+        setModelStatus("modelCpuSwitchFail");
+        reportError("whereCpu", e);
       } finally { S.switching = false; }
     })();
   }
@@ -13044,10 +13335,10 @@ window.createChristmasOpening = (deps) => {
   /* ================= 8. 摄像头 ================= */
   async function ensureCamera() {
     if (S.stream && S.stream.active !== false) return;
-    if (!isSecure) throw new Error("摄像头需要 HTTPS 或 localhost (当前: " + location.protocol + "//" + location.host + ")");
+    if (!isSecure) throw new Error(L("errNeedSecure", { url: location.protocol + "//" + location.host }));
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia)
-      throw new Error("当前浏览器不支持 navigator.mediaDevices.getUserMedia");
-    setCamStatus("请求权限中…");
+      throw new Error(L("errNoGetUserMedia"));
+    setCamStatus("camRequesting");
     try {
       // v41: 按当前屏幕方向请求对应宽高 (竖屏 480x640 / 横屏 640x480), 避免横屏时仍拿到竖屏流被转了 90°
       const land = window.innerWidth > window.innerHeight;
@@ -13060,28 +13351,28 @@ window.createChristmasOpening = (deps) => {
     } catch (e) {
       const n = e && e.name;
       const map = {
-        NotAllowedError: "摄像头权限被拒绝 (请在浏览器地址栏允许摄像头)",
-        PermissionDeniedError: "摄像头权限被拒绝",
-        NotFoundError: "未找到可用摄像头",
-        NotReadableError: "摄像头被其他程序占用或无法读取",
-        OverconstrainedError: "摄像头不支持所请求的分辨率",
-        SecurityError: "安全策略阻止摄像头访问",
-        AbortError: "摄像头启动被中止",
+        NotAllowedError: "camErrNotAllowed",
+        PermissionDeniedError: "camErrPermissionDenied",
+        NotFoundError: "camErrNotFound",
+        NotReadableError: "camErrNotReadable",
+        OverconstrainedError: "camErrOverconstrained",
+        SecurityError: "camErrSecurity",
+        AbortError: "camErrAbort",
       };
-      setCamStatus("失败: " + (n || "未知错误"));
-      throw new Error(map[n] || ("摄像头启动失败: " + (e.message || n || e)));
+      setCamStatus("camFailed", { n: n || L("camUnknownErr") });
+      throw new Error(map[n] ? L(map[n]) : L("errCamStart", { msg: (e.message || n || e) }));
     }
     S.video.srcObject = S.stream;
     try { await S.video.play(); }
-    catch (e) { throw new Error("视频播放失败: " + (e.message || e.name)); }
+    catch (e) { throw new Error(L("errVideoPlay", { msg: (e.message || e.name) })); }
     let waited = 0;
     while ((S.video.readyState < 2 || S.video.videoWidth <= 0) && waited < 4000) {
       await new Promise((r) => setTimeout(r, 100)); waited += 100;
     }
     if (S.video.readyState < 2 || S.video.videoWidth <= 0 || S.video.paused)
-      throw new Error("摄像头画面未就绪 (readyState=" + S.video.readyState + ", videoWidth=" + S.video.videoWidth + ", paused=" + S.video.paused + ")");
+      throw new Error(L("errVideoNotReady", { rs: S.video.readyState, vw: S.video.videoWidth, p: S.video.paused }));
     S.vidT = -1; S.vidStall = 0; S.rotT = -1; S.noHandAt = 0;
-    setCamStatus("运行中 " + S.video.videoWidth + "x" + S.video.videoHeight);
+    setCamStatus("camRunning", { w: S.video.videoWidth, h: S.video.videoHeight });
     syncCamPreview();
     S.detectErrors = 0;
   }
@@ -13092,7 +13383,7 @@ window.createChristmasOpening = (deps) => {
     }
     if (S.video) { try { S.video.srcObject = null; } catch (e) {} }
     S.rotT = -1; S.vidT = -1; S.vidStall = 0; S.lastRes = null;
-    setCamStatus("已停止 (tracks 已释放)");
+    setCamStatus("camStopped");
     if (S.camCtx) S.camCtx.clearRect(0, 0, S.camCanvas.width, S.camCanvas.height);
   }
   function cameraReady() {
@@ -13159,8 +13450,8 @@ window.createChristmasOpening = (deps) => {
     $("im3-backdrop").classList.remove("show");
     $("im3-close").classList.remove("show");
     setMode(ST.TREE);
-    setCmd("握合 → 粒子旋涡卷回, 圣诞树再现");
-    if (!quiet) toast("握合 → 照片卷入旋涡, 圣诞树再现");
+    setCmd("cmdReform");
+    if (!quiet) toast("toastReform");
   }
   function toReveal() {
     if (S.mode === ST.REVEAL || S.mode === ST.SELECTING || S.mode === ST.ENLARGED) {
@@ -13170,12 +13461,12 @@ window.createChristmasOpening = (deps) => {
       $("im3-backdrop").classList.remove("show");
       $("im3-close").classList.remove("show");
       setMode(ST.REVEAL);
-      setCmd("OPEN → 粒子散开, 照片在星河中环绕");
+      setCmd("cmdOpenOrbit");
       return;
     }
     setMode(ST.REVEAL);
-    setCmd("OPEN → 粒子发射飞出, 照片显露并环绕");
-    toast("粒子散开 → 照片在星河中环绕");
+    setCmd("cmdOpenLaunch");
+    toast("toastScatter");
   }
 
   function applyGesture(g, lm, now) {
@@ -13204,13 +13495,13 @@ window.createChristmasOpening = (deps) => {
           // 优先选中掌心附近的照片, 没有则选最靠正面顶部的
           const pick = pickPhotoNear(palm, 220) || pickTopPhoto();
           if (pick) selectPhoto(pick, false);
-          else toast("还没有照片, 请点「＋ 加入照片」");
+          else toast("toastNoPhoto");
         } else if (S.mode === ST.ENLARGED) {
           shrinkToSelected();
-          setCmd("再次捏合 → 照片缩小到聚焦大小");
+          setCmd("cmdPinchShrink");
         } else if (S.mode === ST.SELECTED || S.mode === ST.SELECTING) {
           releasePhoto();
-          setCmd("再次捏合 → 照片回到粒子流");
+          setCmd("cmdPinchFlow");
         }
       }
     } else if (g === "SPREAD") {
@@ -13220,19 +13511,19 @@ window.createChristmasOpening = (deps) => {
         S.spreadHeld = true; S.lastActionAt = now;
         if (S.mode === ST.REVEAL) {
           const pick = pickPhotoNear(palm, 220) || pickTopPhoto();
-          if (pick) { selectPhoto(pick, false); enlargePhoto(); toast("照片已放大 · 再次捏合可还原"); }
-          else toast("还没有照片, 请点「＋ 加入照片」");
+          if (pick) { selectPhoto(pick, false); enlargePhoto(); toast("toastEnlarged"); }
+          else toast("toastNoPhoto");
         } else if (S.mode === ST.SELECTING || S.mode === ST.SELECTED) {
           enlargePhoto();
-          toast("照片已放大 · 再次捏合可还原");
+          toast("toastEnlarged");
         } else if (S.mode === ST.ENLARGED) {
-          setCmd("照片保持放大");
+          setCmd("cmdStayEnlarged");
         }
       }
     } else {
       // NEUTRAL / NO HAND: 停止输入, 不发送事件, 不跳状态
       S.pinchHeld = false; S.spreadHeld = false;
-      if (entered && cooldownOk(now)) setCmd("停止手势输入 (" + g + ")");
+      if (entered && cooldownOk(now)) setCmd("cmdStopGesture", { g: g });
     }
     if (g !== "PINCH" && S.prevGesture === "PINCH") S.pinchHeld = false;
     if (g !== "SPREAD" && S.prevGesture === "SPREAD") S.spreadHeld = false;
@@ -13348,21 +13639,21 @@ window.createChristmasOpening = (deps) => {
     const fs = (px) => (px * kf).toFixed(1) + 'px "Segoe UI","Microsoft YaHei",sans-serif';
     const lm = res && res.landmarks && res.landmarks[0];
     if (mobile) {
-      const tag = !ready ? "摄像头未就绪"
-        : (!S.landmarker ? (/失败|超时/.test(S.modelStatus) ? "手势模型不可用" : "模型加载中…")
-        : (lm ? (S.gesture || "手部识别") : (S.gestureOn ? "未检测到手" : "手入镜即可识别")));
+      const tag = !ready ? L("previewCamNotReady")
+        : (!S.landmarker ? (/失败|超时|failed|error|timeout/i.test(S.modelStatus) ? L("previewModelUnavailable") : L("previewModelLoading"))
+        : (lm ? (S.gesture || L("previewHandTracking")) : (S.gestureOn ? L("previewNoHand") : L("previewShowHand"))));
       c.fillStyle = "rgba(4,3,8,.62)"; c.fillRect(0, h - 18 * ky, w, 18 * ky);
       c.fillStyle = "rgba(255,236,196,.92)"; c.font = fs(10);
       c.fillText(tag, 5 * kx, h - 5 * ky);
     } else if (!ready) {
       c.fillStyle = "rgba(255,233,184,.5)"; c.font = fs(12);
-      c.fillText("摄像头未就绪", 12 * kx, 24 * ky);
+      c.fillText(L("previewCamNotReady"), 12 * kx, 24 * ky);
       return;
     }
     if (!lm) {
       if (!mobile) {
         c.fillStyle = "rgba(255,233,184,.32)"; c.font = fs(12);
-        c.fillText("未检测到手", 12 * kx, 24 * ky);
+        c.fillText(L("previewNoHand"), 12 * kx, 24 * ky);
       }
       return;
     }
@@ -13436,7 +13727,7 @@ function frame(now) {
       const rr = $("im3-hud-reveal"); if (rr) rr.textContent = (rvN / 100).toFixed(2);
     }
 
-    try { updatePhotos(now); } catch (e) { reportError("树内照片流", e); }
+    try { updatePhotos(now); } catch (e) { reportError("wherePhotoFlow", e); }
     updateFlare();
     // 手势增强: 保持张掌 → 自动聚焦一张照片; 掌心靠近哪张照片 → 哪张高亮
     if (S.gestureOn && S.stable === "OPEN" && S.mode === ST.REVEAL) {
@@ -13447,7 +13738,7 @@ function frame(now) {
         S.autoPicked = true;
         const pick = S.hoverPhoto || pickTopPhoto();
         if (pick) selectPhoto(pick, false);
-        else if (!S.warnedNoPhoto) { S.warnedNoPhoto = true; toast("还没有照片 · 点「＋ 加入照片」添加"); }
+        else if (!S.warnedNoPhoto) { S.warnedNoPhoto = true; toast("toastNoPhotoAdd"); }
       }
     } else {
       S.openHoldAt = 0;
@@ -13483,7 +13774,7 @@ function frame(now) {
         } catch (e) {
           S.detectErrors++;
           if (S.detectErrors <= 3 || S.detectErrors % 30 === 0)
-            reportError("识别 (第 " + S.detectErrors + " 次)", e);
+            reportError("errWhereDetect", e, { n: S.detectErrors });
           res = { landmarks: [] };
         }
       }
@@ -13503,7 +13794,7 @@ function frame(now) {
           S.noHandAt = 0;
           applyGesture(g, lm, now);
         }
-      } catch (e) { reportError("手势处理", e); }
+      } catch (e) { reportError("whereGesture", e); }
     }
     if (S.camOn) drawPreview(res);
   }
@@ -13517,33 +13808,33 @@ function frame(now) {
       S.gestureOn = false;
       resetGestureState();
       if (btn) btn.classList.remove("active");
-      setCmd("手势控制已关闭 · 识别循环停止");
+      setCmd("cmdGestureOff");
       if (!S.camOn) releaseCamera();
-      else setCamStatus("运行中 (仅预览, 手势已关)");
-      toast("手势控制已关闭");
+      else setCamStatus("camPreviewOnly");
+      toast("toastGestureOff");
       return;
     }
-    if (S.gestureBusy) { toast("正在加载手势模型, 请稍候…"); return; }
+    if (S.gestureBusy) { toast("toastLoadingWait"); return; }
     S.gestureBusy = true;
-    toast("正在加载手势模型与摄像头…");
+    toast("toastLoadingBoth");
     try {
       // 摄像头/CDN 可能一直无响应(未授权/离线): 超时即判定不可用并回退鼠标互动
-      await withTimeout(ensureLandmarker(), 8000, "手势模型加载超时");
-      await withTimeout(ensureCamera(), 8000, "摄像头启动超时 (未授权或设备不可用)");
+      await withTimeout(ensureLandmarker(), 8000, L("errModelTimeout"));
+      await withTimeout(ensureCamera(), 8000, L("errCamTimeout"));
       S.gestureOn = true; S.noHandAt = 0; S.vidStall = 0;
       resetGestureState();
       if (btn) btn.classList.add("active");
       ensureFrame();
-      setCmd("手势已开启 · 张掌=散开 / 保持张掌=聚焦 / 握拳=树再现 / 捏合=选中 / 两指分开=放大");
-      toast("手势已开启");
-      showHint("✋ 张掌=散开看照片 · 保持张掌=聚焦一张 · 握拳=旋涡聚合、圣诞树再现 · 捏合=选中/还原 · 两指分开=放大", 8000);
+      setCmd("cmdGestureOn");
+      toast("toastGestureOn");
+      showHint("hintGesture", null, 8000);
     } catch (e) {
-      reportError("手势开启", e);
+      reportError("whereGestureOn", e);
       // 摄像头/模型不可用: 自动切到鼠标/触屏互动, 确保仍能打开圣诞树、看照片
       if (!S.mouseMode) {
         setMouseMode(true);
-        toast("摄像头/手势不可用, 已自动切换为 🖱 鼠标互动 · 按住左键散开看照片, 松开成树");
-      } else toast("手势不可用: " + (e.message || e));
+        toast("toastGestureFallback");
+      } else toast("toastGestureUnavailable", { msg: (e.message || e) });
     } finally { S.gestureBusy = false; }
   }
 
@@ -13567,12 +13858,12 @@ function frame(now) {
     if (btn) btn.classList.toggle("active", on);
     document.body.classList.toggle("im3-mouse-on", on);
     if (on) {
-      setCmd("鼠标互动已开启 · 按住左键/空格=散开, 左右划动=旋转粒子与照片找图, 松开=树再现, 点击照片=聚焦");
-      toast("鼠标互动已开启 · 按住左键散开看照片, 左右划动旋转找图, 松开聚合成树");
-      showHint("🖱 按住左键 / 空格 = 散开看照片 · 左右划动 = 快速旋转粒子与照片找图 · 松开 = 圣诞树再现 · 点击照片 = 聚焦/放大 · 点击空白 = 回到圣诞树 · 滚轮 = 放大还原", 8000);
+      setCmd("cmdMouseOn");
+      toast("toastMouseOn");
+      showHint("hintMouse", null, 8000);
       clearError();
     } else {
-      setCmd("鼠标互动已关闭");
+      setCmd("cmdMouseOff");
       if (S.mode !== ST.TREE) toTree(true);
     }
   }
@@ -13662,11 +13953,11 @@ function frame(now) {
       if (panel) panel.classList.remove("visible");
       if (btn) btn.classList.remove("active");
       if (!S.gestureOn) releaseCamera();
-      else setCamStatus("运行中 (手势识别中, 预览已隐藏)");
+      else setCamStatus("camPreviewHidden");
       return;
     }
     try {
-      await withTimeout(ensureCamera(), 8000, "摄像头启动超时 (未授权或设备不可用)");
+      await withTimeout(ensureCamera(), 8000, L("errCamTimeout"));
       S.camOn = true;
       if (panel) panel.classList.add("visible");
       if (btn) btn.classList.add("active");
@@ -13675,12 +13966,12 @@ function frame(now) {
       // 仅开启预览时也加载手势模型(不自动张开树)
       if (!S.landmarker && !S.gestureBusy) {
         S.gestureBusy = true;
-        withTimeout(ensureLandmarker(), 15000, "手势模型加载超时")
+        withTimeout(ensureLandmarker(), 15000, L("errModelTimeout"))
           .catch(() => {}).finally(() => { S.gestureBusy = false; });
       }
     } catch (e) {
-      reportError("镜头开启", e);
-      toast("镜头不可用: " + (e.message || e) + (S.mouseMode ? "" : " · 可点「🖱 鼠标互动」继续"));
+      reportError("whereCamOn", e);
+      toast("toastCamUnavailable", { msg: (e.message || e), tip: (S.mouseMode ? "" : L("camTipMouse")) });
       if (panel) panel.classList.add("visible");
     }
   }
@@ -13700,6 +13991,7 @@ function frame(now) {
       if (S.mode === ST.ENLARGED) shrinkToSelected(); else enlargePhoto();
     });
     $("im3-fbtn-back").addEventListener("click", () => { releasePhoto(); });
+    $("im3-btn-lang").addEventListener("click", () => applyLang(LANG === "zh" ? "en" : "zh"));
     // 手机端点击小窗展开/收起调试信息
     $("im3-cam-canvas").addEventListener("click", () => {
       if (isMobileUI()) $("im3-cam-panel").classList.toggle("expanded");
@@ -13773,6 +14065,7 @@ function frame(now) {
       if (k === "g") toggleGesture();
       else if (k === "c") toggleCam();
       else if (k === "m") setMouseMode(!S.mouseMode);
+      else if (k === "l") applyLang(LANG === "zh" ? "en" : "zh");
     });
     window.addEventListener("keyup", (e) => {
       if ((e.key === " " || e.code === "Space") && S.spaceHold) { S.spaceHold = false; holdEnd(); }
@@ -13792,10 +14085,8 @@ function frame(now) {
     document.body.classList.add("im3-active");
     setMode(ST.TREE);
     ensureFrame();
-    setCmd("互动已就绪 · ✋ 手势控制 或 🖱 鼠标互动 均可开始");
-    showHint(isMobileUI()
-      ? "👆 单指左右划动 = 旋转星星礼物与照片找图 · 按住屏幕 = 散开 · 点照片 = 聚焦 · ✋ 也可开手势控制"
-      : "✋ 点「手势控制」张开手掌互动　·　🖱 或点「鼠标互动」: 按住左键散开看照片、左右划动旋转找图、松开树再现", 7000);
+    setCmd("cmdReady");
+    showHint(isMobileUI() ? "hintReadyTouch" : "hintReadyDesktop", null, 7000);
     console.log("[M3] activated after intro");
   }
   function watchIntro() {
@@ -13829,11 +14120,12 @@ function frame(now) {
   buildDOM();
   syncMobileClass();
   bind();
-  setCamStatus(isSecure ? "未启动" : "不可用 (需 HTTPS/localhost)");
-  setModelStatus("未加载");
+  setCamStatus(isSecure ? "camNotStarted" : "camUnavailable");
+  setModelStatus("modelNotLoaded");
   setMode(ST.TREE);
   watchIntro();
-  console.log("[M3] tree-flow interaction-module v43 ready — black skeleton window, aligned landmarks, CPU fallback");
+  applyLang(LANG, true);
+  console.log("[M3] tree-flow interaction-module v44 ready — zh/en i18n, black skeleton window, aligned landmarks, CPU fallback");
 })();
   </script>
   <!-- ============ [M3][结束] interaction-module ============ -->

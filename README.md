@@ -7,13 +7,14 @@
 项目提供两种即拿即用的形态：
 
 - **网页版** `index.html`：单文件 HTML，双击即可运行（手势识别首次使用时需联网拉取运行时与模型）。
-- **安卓版** `dist/MerryChristmasTree-2.0.apk`：Android 5.0+，手势运行时与模型随包内置，**离线可用**。
+- **安卓版** `dist/MerryChristmasTree-2.1.apk`：Android 5.0+，手势运行时与模型随包内置，**离线可用**。
 
 > 项目图标为作者手绘的炭笔圣诞树（白底、彩灯灯串与星光），原创作品，随项目以 MIT 许可发布。
 > 作者以化名 **Merry Christmas Tree** 署名；发布包由专属密钥签名（证书仅含此项目名），出处与验证方法见 [PROVENANCE.md](PROVENANCE.md)。
 
 ## 版本更新
 
+- **v2.1**（2026-12-25）：新增**简体中文 / English 双语切换**（底部 `🌐 中文 / 🌐 EN` 按钮，快捷键 `L`）；切换后按钮、操作提示、动作反馈、状态栏、错误说明与镜头窗提示全部同步变换，语言偏好保存在本机。网页版与安卓版同步更新，安装包仍由同一把发布密钥签名（可直接覆盖 2.0）。
 - **v2.0**（2026-12-25）：手机端镜头窗改为**纯黑底 + 白色手部骨架**，不再显示实拍画面；骨架随手部方向与屏幕横竖屏自动对齐，旋转时自动收回迷你窗；识别在 GPU 无结果时自动切换 CPU 推理。网页版与安卓版同步更新，安装包仍由同一把发布密钥签名（可直接覆盖 1.8）。
 - **v1.8**（2026-12-25）：首个公开版本。
 
@@ -24,6 +25,7 @@
 - **背面遮挡**：照片转到背面时缩小、下沉、淡出，由前方元素遮挡，不会「穿帮」到正面。
 - **手势控制**（MediaPipe Hand Landmarker）：张掌 = 张开看照片；保持张掌 = 自动聚焦；握拳 = 旋涡合拢、圣诞树再现；捏合 = 选中 / 还原；两指分开 = 放大。识别状态实时显示在界面上。横屏时若摄像头仍输出竖屏画面会自动转正后再识别；在部分安卓 WebView 上 GPU 推理无结果时，约 2 秒内自动改用 CPU 推理；CPU 模式下自动降低识别频率以保帧率。
 - **鼠标 / 触屏**：按住（左键/手指）让粒子散开，左右划动带动公转与快速找图，松手回到圣诞树；点击照片聚焦 / 放大，滚轮或再点一次还原；支持从本地添加自己的照片（仅在本机处理）。
+- **双语界面**：默认简体中文，一键切换 English（或按 `L`）；所有按钮、提示、动作反馈、摄像头/模型状态与镜头窗标签都随语言即时切换，选择会记住。
 - **镜头小窗**：手机端（竖屏、横屏一致）的摄像头预览缩成右上角 104×84 迷你窗——**纯黑底上只画白色手部骨架**（关节点与连线），不显示实拍画面；骨架随屏幕方向自动转正，点一下才展开识别信息，横竖屏切换时自动收回迷你窗。桌面端保留完整预览面板（同样是深底 + 白色骨架）。
 - **性能**：帧率无关的物理与动画进度、零每帧临时对象分配、按累计慢帧自动调节渲染像素比与装饰物实例密度（恢复后回弹），面向 iPhone 8 及以上机型与 2K 分辨率调优。桌面、横竖屏、2K 均已回归验证。
 
@@ -33,7 +35,7 @@
 .
 ├─ index.html                 网页版（单文件，内嵌 three.js r158 与 Great Vibes 字体子集）
 ├─ dist/
-│  ├─ MerryChristmasTree-2.0.apk   安卓安装包（发布时作为 Release 附件）
+│  ├─ MerryChristmasTree-2.1.apk   安卓安装包（发布时作为 Release 附件）
 │  └─ SHA256SUMS.txt               安装包 SHA-256 校验值
 ├─ android/
 │  ├─ AndroidManifest.xml
@@ -66,7 +68,7 @@ python -m http.server 8080
 
 ## 安卓版
 
-现成安装包在 `dist/MerryChristmasTree-2.0.apk`（版本 2.0，versionCode 11；Android 5.0 / API 21 及以上，targetSdk 33，签名 v1+v2+v3；证书主体仅 `CN=Merry Christmas Tree`，指纹见 [PROVENANCE.md](PROVENANCE.md)）。
+现成安装包在 `dist/MerryChristmasTree-2.1.apk`（版本 2.1，versionCode 12；Android 5.0 / API 21 及以上，targetSdk 33，签名 v1+v2+v3；证书主体仅 `CN=Merry Christmas Tree`，指纹见 [PROVENANCE.md](PROVENANCE.md)）。
 安装后桌面名称为 **Merry Christmas**；除触摸、鼠标模式外，点「✋ 手势控制」即可离线加载手势模型。
 
 ### 自行构建
@@ -83,10 +85,10 @@ python -m http.server 8080
 python android/fetch_mediapipe.py       # 一次性：下载离线手势运行时 + 模型到 android/assets/www/mediapipe/
 python android/make_apk_html.py         # 把根目录 index.html 转成 APK 内离线页面（改动网页后重跑）
 python android/build_apk.py --init-key  # 仅首次：生成本机发布密钥 android/keys/（已 gitignore，务必备份）
-python android/build_apk.py             # 产出 dist/MerryChristmasTree-2.0.apk
+python android/build_apk.py             # 产出 dist/MerryChristmasTree-2.1.apk
 
 # 发新版本时递增版本码；旧用户只有用同一把密钥签名才能覆盖安装
-python android/build_apk.py --version-code 12 --version-name 2.1
+python android/build_apk.py --version-code 13 --version-name 2.2
 ```
 
 - 签名信息读取顺序：环境变量 `KS_PATH` / `KS_PASS` / `KS_ALIAS` / `KEY_PASS` > `android/keys/keystore.properties`。
@@ -110,7 +112,7 @@ git config commit.gpgsign false
 # 在本文件夹内
 git init
 git add .
-git commit -m "Release Merry Christmas Tree v2.0"
+git commit -m "Release Merry Christmas Tree v2.1"
 git branch -M main
 git remote add origin https://github.com/<你的 GitHub 用户名>/<仓库名>.git
 git push -u origin main
@@ -119,7 +121,7 @@ git push -u origin main
 - **隐私提醒**：提交记录会公开作者名（已设为化名）与提交时间 / 时区；仓库地址会公开 GitHub 用户名。想完全匿名，请使用单独的匿名账号，且不要上传真实头像、姓名、个人主页链接或带本机路径 / 用户名的截图。
 
 - `.gitignore` 已排除：`dist/`、`android/keys/`、`android/build/`、`android/assets/www/mediapipe/`（下载的运行时）、`*.apk`。推到仓库的只有源码、说明文档与许可文件。
-- 然后在仓库页面 **Releases → Draft a new release**，Tag 填 `v2.0`，把 `dist/MerryChristmasTree-2.0.apk` 和 `dist/SHA256SUMS.txt` 作为附件上传，正文贴入校验值即可。
+- 然后在仓库页面 **Releases → Draft a new release**，Tag 填 `v2.1`，把 `dist/MerryChristmasTree-2.1.apk` 和 `dist/SHA256SUMS.txt` 作为附件上传，正文贴入校验值即可。
 - **不要**把 `android/keys/` 或任何 `*.keystore` 提交到仓库；一旦泄露，别人就能用同一签名伪造升级包。私钥丢了则无法给已安装用户推送升级，请自行做好离线备份。
 
 ## 隐私说明
@@ -138,7 +140,7 @@ git push -u origin main
 ## 作者与出处
 
 - **作者署名**：Merry Christmas Tree（化名；本项目不包含、也不要求任何真实身份信息）。
-- **发布签名**：`release-cert.pem`，证书主体仅 `CN=Merry Christmas Tree`；`dist/MerryChristmasTree-2.0.apk` 由此密钥签名。用 `keytool -printcert -jarfile dist/MerryChristmasTree-2.0.apk` 可核对证书 SHA-256 指纹。
+- **发布签名**：`release-cert.pem`，证书主体仅 `CN=Merry Christmas Tree`；`dist/MerryChristmasTree-2.1.apk` 由此密钥签名。用 `keytool -printcert -jarfile dist/MerryChristmasTree-2.1.apk` 可核对证书 SHA-256 指纹。
 - **如何据此证明作者**：只有持有对应私钥的人能签出同证书的后续版本；后续 Release 若证书指纹一致，即证明来自同一作者。更完整的说明（含"匿名发布的边界"与时间证据）见 [PROVENANCE.md](PROVENANCE.md)。
 
 ## 许可与致谢
