@@ -12237,7 +12237,14 @@ window.createChristmasOpening = (deps) => {
   #im3-close.show{opacity:1;pointer-events:auto}
   #im3-cam-panel{position:fixed;right:24px;bottom:82px;z-index:58;width:288px;border-radius:12px;overflow:hidden;border:1px solid rgba(246,231,194,.35);background:rgba(6,4,10,.92);box-shadow:0 14px 34px rgba(0,0,0,.6);opacity:0;transform:translateY(10px) scale(.96);pointer-events:none;transition:opacity .35s,transform .35s}
   #im3-cam-panel.visible{opacity:1;transform:none;pointer-events:auto}
-  #im3-cam-canvas{display:block;width:100%;height:216px;background:#08060c;object-fit:cover}
+  /* v43: 镜头窗 = 纯黑底 + 白色骨架 (不显示实拍画面); <video> 仅作识别帧源, opacity:0 隐藏 */
+  #im3-cam-view{position:relative;display:block;width:100%;height:216px;overflow:hidden;background:#08060c}
+  #im3-cam-stage{position:absolute;left:50%;top:50%;width:100%;height:100%;transform:translate(-50%,-50%) scaleX(-1);pointer-events:none}
+  #im3-webcam{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:cover;display:block;background:#08060c;pointer-events:none;opacity:0}
+  #im3-cam-canvas{position:absolute;left:0;top:0;display:block;width:100%;height:100%;background:#06040a}
+  #im3-cam-panel.rot90 #im3-cam-stage{width:var(--camVH,100%);height:var(--camVW,100%);transform:translate(-50%,-50%) scaleX(-1) rotate(90deg)}
+  #im3-cam-panel.rot270 #im3-cam-stage{width:var(--camVH,100%);height:var(--camVW,100%);transform:translate(-50%,-50%) scaleX(-1) rotate(-90deg)}
+  #im3-cam-panel.rot180 #im3-cam-stage{transform:translate(-50%,-50%) scaleX(-1) rotate(180deg)}
   #im3-hud{padding:9px 11px 11px;font:11px/1.5 "Segoe UI","Microsoft YaHei",sans-serif;color:#e9dcc0;border-top:1px solid rgba(246,231,194,.18)}
   .im3-hud-row{display:flex;justify-content:space-between;gap:8px;margin-bottom:3px}
   .im3-hud-row span{color:rgba(233,220,192,.6);flex:0 0 auto}
@@ -12275,7 +12282,7 @@ window.createChristmasOpening = (deps) => {
   body.im3-mobile .im3-btn{font-size:11px;padding:7px 10px}
   body.im3-mobile #im3-cam-panel{right:10px;top:calc(env(safe-area-inset-top,0px) + 10px);bottom:auto;width:104px;border-radius:10px;background:rgba(6,4,10,.62);border-color:rgba(246,231,194,.45);box-shadow:0 8px 22px rgba(0,0,0,.5)}
   body.im3-mobile #im3-cam-panel.visible{transform:none}
-  body.im3-mobile #im3-cam-canvas{height:82px}
+  body.im3-mobile #im3-cam-view{height:82px}
   body.im3-mobile #im3-hud{display:none;padding:7px 8px;font-size:10px}
   body.im3-mobile #im3-cam-panel.expanded{width:216px;background:rgba(6,4,10,.92)}
   body.im3-mobile #im3-cam-panel.expanded #im3-hud{display:block}
@@ -12285,7 +12292,7 @@ window.createChristmasOpening = (deps) => {
   @media(max-height:480px){
     body.im3-mobile #im3-hint{bottom:64px}
     body.im3-mobile #im3-cam-panel.expanded{width:200px}
-    body.im3-mobile #im3-cam-panel.expanded #im3-cam-canvas{height:64px}
+    body.im3-mobile #im3-cam-panel.expanded #im3-cam-view{height:64px}
     body.im3-mobile #im3-cam-panel.expanded #im3-hud{padding:5px 7px;font-size:9.5px;line-height:1.4}
     body.im3-mobile #im3-cam-panel.expanded .im3-hud-row{margin-bottom:1px}
     body.im3-mobile #im3-cam-panel.expanded #im3-hud-env{margin-top:3px;font-size:9px}
@@ -12396,7 +12403,7 @@ window.createChristmasOpening = (deps) => {
       const panel = document.createElement("div");
       panel.id = "im3-cam-panel";
       panel.innerHTML =
-        '<canvas id="im3-cam-canvas" width="320" height="240"></canvas>' +
+        '<div id="im3-cam-view"><div id="im3-cam-stage"></div><canvas id="im3-cam-canvas" width="320" height="240"></canvas></div>' +
         '<div id="im3-hud">' +
           '<div class="im3-hud-row"><span>模式</span><b id="im3-hud-mode">TREE</b></div>' +
           '<div class="im3-hud-row"><span>手势</span><b id="im3-hud-gesture">NO HAND</b></div>' +
@@ -12415,11 +12422,10 @@ window.createChristmasOpening = (deps) => {
       v.id = "im3-webcam";
       v.autoplay = true; v.muted = true; v.defaultMuted = true; v.playsInline = true;
       v.setAttribute("playsinline", ""); v.setAttribute("webkit-playsinline", "");
-      // v41: 视频元素留在视口内 (2x2 透明): 移出屏幕的 video 在部分安卓 WebView 会被合成器忽略, 预览全黑且识别不到手
-      v.style.cssText = "position:fixed;left:0;top:0;width:2px;height:2px;opacity:.02;pointer-events:none;z-index:0;";
-      document.body.appendChild(v);
+      // v43: 视频元素仍住进镜头窗作识别帧源, CSS opacity:0 隐藏实拍画面, 镜头窗只显示黑底骨架
       S.video = v;
     } else { S.video = $("im3-webcam"); }
+    { const vstage = $("im3-cam-stage"); if (vstage && S.video.parentNode !== vstage) vstage.appendChild(S.video); }
     if (!$("im3-toast")) {
       const t = document.createElement("div"); t.id = "im3-toast";
       document.body.appendChild(t);
@@ -13076,6 +13082,7 @@ window.createChristmasOpening = (deps) => {
       throw new Error("摄像头画面未就绪 (readyState=" + S.video.readyState + ", videoWidth=" + S.video.videoWidth + ", paused=" + S.video.paused + ")");
     S.vidT = -1; S.vidStall = 0; S.rotT = -1; S.noHandAt = 0;
     setCamStatus("运行中 " + S.video.videoWidth + "x" + S.video.videoHeight);
+    syncCamPreview();
     S.detectErrors = 0;
   }
   function releaseCamera() {
@@ -13298,66 +13305,102 @@ window.createChristmasOpening = (deps) => {
     return c;
   }
   const PREVIEW_X = new Float32Array(21), PREVIEW_Y = new Float32Array(21);
-  const FONT_CAM_SM = '10px "Segoe UI","Microsoft YaHei",sans-serif';
-  const FONT_CAM_MD = '12px "Segoe UI","Microsoft YaHei",sans-serif';
-  function drawPreview(res) {
-    const c = S.camCtx, w = S.camCanvas.width, h = S.camCanvas.height;
-    if (!c) return;
-    c.clearRect(0, 0, w, h);
-    const mobile = isMobileUI(), ready = cameraReady();
-    const src = mobile && ready ? frameSource(performance.now()) : null;
-    if (src) {
-      const sw = src.videoWidth || src.width, sh = src.videoHeight || src.height;
-      const sc = Math.max(w / sw, h / sh);
-      const dw = sw * sc, dh = sh * sc;
-      c.save(); c.translate(w, 0); c.scale(-1, 1);
-      c.drawImage(src, (w - dw) / 2, (h - dh) / 2, dw, dh);
-      c.restore();
-      c.fillStyle = "rgba(6,4,10,.16)"; c.fillRect(0, 0, w, h);
-    } else {
-      c.fillStyle = "#06040a"; c.fillRect(0, 0, w, h);
+  /* v42: 预览几何同步 —— 画布位图 = 镜头窗 CSS 尺寸×DPR (与窗同宽高比, 消除 object-fit 二次裁切);
+     视频方向与屏幕不一致时给面板挂 .rot90/.rot270, 由 CSS 旋转舞台 (cover 后顺时针转, 再水平镜像) */
+  const camGeo = { sig: "", w: 0, h: 0, deg: 0 };
+  function syncCamPreview() {
+    const panel = $("im3-cam-panel"), view = $("im3-cam-view"), cv = S.camCanvas, v = S.video;
+    if (!panel || !view || !cv) return;
+    const r = view.getBoundingClientRect();
+    const W = Math.round(r.width), H = Math.round(r.height);
+    if (W < 2 || H < 2) return;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const bw = Math.max(64, Math.min(960, Math.round(W * dpr)));
+    const bh = Math.max(48, Math.min(960, Math.round(H * dpr)));
+    if (cv.width !== bw || cv.height !== bh) { cv.width = bw; cv.height = bh; }
+    const vw = (v && v.videoWidth) || 0, vh = (v && v.videoHeight) || 0;
+    const deg = vw ? rotDeg() : 0;
+    const sig = W + "x" + H + "|" + bw + "x" + bh + "|" + deg + "|" + vw + "x" + vh;
+    if (sig !== camGeo.sig) {
+      camGeo.sig = sig; camGeo.w = W; camGeo.h = H; camGeo.deg = deg;
+      panel.style.setProperty("--camVW", W + "px");
+      panel.style.setProperty("--camVH", H + "px");
+      panel.classList.remove("rot90", "rot180", "rot270");
+      if (deg === 90) panel.classList.add("rot90");
+      else if (deg === 180) panel.classList.add("rot180");
+      else if (deg === 270) panel.classList.add("rot270");
     }
+    S.camW = W; S.camH = H; S.camDeg = deg;
+  }
+  function drawPreview(res) {
+    const cv = S.camCanvas, c = S.camCtx;
+    if (!c || !cv) return;
+    const w = cv.width, h = cv.height;
+    const mobile = isMobileUI(), ready = cameraReady();
+    const v = S.video;
+    // v43: 镜头窗恒为不透明纯黑底 (不显示实拍视频, 实拍由原生 video 的 opacity:0 隐藏); live 仅表示能否用视频尺寸做骨架映射
+    const live = !!(mobile && ready && v && v.videoWidth > 0 && v.readyState >= 2);
+    c.clearRect(0, 0, w, h);
+    c.fillStyle = "#06040a"; c.fillRect(0, 0, w, h);
+    const W = S.camW || w, H = S.camH || h;
+    const kx = w / W, ky = h / H;
+    const kf = Math.max(0.8, Math.min(kx, ky));   // 位图/CSS 像素比, 让字号、线宽、圆点在不同 DPR 下大小一致
+    const fs = (px) => (px * kf).toFixed(1) + 'px "Segoe UI","Microsoft YaHei",sans-serif';
     const lm = res && res.landmarks && res.landmarks[0];
     if (mobile) {
       const tag = !ready ? "摄像头未就绪"
         : (!S.landmarker ? (/失败|超时/.test(S.modelStatus) ? "手势模型不可用" : "模型加载中…")
         : (lm ? (S.gesture || "手部识别") : (S.gestureOn ? "未检测到手" : "手入镜即可识别")));
-      c.fillStyle = "rgba(4,3,8,.62)"; c.fillRect(0, h - 18, w, 18);
-      c.fillStyle = "rgba(255,236,196,.92)"; c.font = FONT_CAM_SM;
-      c.fillText(tag, 5, h - 5);
+      c.fillStyle = "rgba(4,3,8,.62)"; c.fillRect(0, h - 18 * ky, w, 18 * ky);
+      c.fillStyle = "rgba(255,236,196,.92)"; c.font = fs(10);
+      c.fillText(tag, 5 * kx, h - 5 * ky);
     } else if (!ready) {
-      c.fillStyle = "rgba(255,233,184,.5)"; c.font = FONT_CAM_MD;
-      c.fillText("摄像头未就绪", 12, 24);
+      c.fillStyle = "rgba(255,233,184,.5)"; c.font = fs(12);
+      c.fillText("摄像头未就绪", 12 * kx, 24 * ky);
       return;
     }
     if (!lm) {
       if (!mobile) {
-        c.fillStyle = "rgba(255,233,184,.32)"; c.font = FONT_CAM_MD;
-        c.fillText("未检测到手", 12, 24);
+        c.fillStyle = "rgba(255,233,184,.32)"; c.font = fs(12);
+        c.fillText("未检测到手", 12 * kx, 24 * ky);
       }
       return;
     }
     const n = Math.min(lm.length, 21);
-    for (let i = 0; i < n; i++) {
-      PREVIEW_X[i] = (1 - lm[i].x) * w;
-      PREVIEW_Y[i] = lm[i].y * h;
+    if (live) {
+      // 与画面完全一致的几何: 校正后画面 R (rotDeg 顺时针) 以 object-fit:cover 铺进镜头窗 W×H, 再水平镜像
+      const deg = S.camDeg || 0;
+      const swap = deg === 90 || deg === 270;
+      const rw = swap ? v.videoHeight : v.videoWidth;
+      const rh = swap ? v.videoWidth : v.videoHeight;
+      const s = Math.max(W / rw, H / rh);
+      const dw = rw * s, dh = rh * s, ox = (W - dw) / 2, oy = (H - dh) / 2;
+      for (let i = 0; i < n; i++) {
+        PREVIEW_X[i] = (W - (ox + lm[i].x * dw)) * kx;
+        PREVIEW_Y[i] = (oy + lm[i].y * dh) * ky;
+      }
+    } else {
+      for (let i = 0; i < n; i++) {
+        PREVIEW_X[i] = (1 - lm[i].x) * w;
+        PREVIEW_Y[i] = lm[i].y * h;
+      }
     }
     c.save();
     c.lineJoin = "round"; c.lineCap = "round";
-    c.shadowColor = "rgba(255,255,255,.45)"; c.shadowBlur = 4;
-    c.strokeStyle = "rgba(255,255,255,.92)"; c.lineWidth = 1.6;
+    c.shadowColor = "rgba(255,255,255,.45)"; c.shadowBlur = 4 * kf;
+    c.strokeStyle = "rgba(255,255,255,.92)"; c.lineWidth = Math.max(1.2, 1.6 * kf);
     c.beginPath();
     for (let j = 0; j < LINKS.length; j++) {
       const a = LINKS[j][0], b = LINKS[j][1];
       c.moveTo(PREVIEW_X[a], PREVIEW_Y[a]); c.lineTo(PREVIEW_X[b], PREVIEW_Y[b]);
     }
     c.stroke();
-    c.shadowBlur = 3;
+    c.shadowBlur = 3 * kf;
     for (let i = 0; i < n; i++) {
       const major = i === 4 || i === 8;
       c.fillStyle = major ? "#ffffff" : "rgba(255,255,255,.88)";
       c.beginPath();
-      c.arc(PREVIEW_X[i], PREVIEW_Y[i], major ? 2.6 : 1.8, 0, Math.PI * 2);
+      c.arc(PREVIEW_X[i], PREVIEW_Y[i], (major ? 2.6 : 1.8) * kf, 0, Math.PI * 2);
       c.fill();
     }
     c.restore();
@@ -13415,6 +13458,7 @@ function frame(now) {
     }
 
     if (document.hidden) return;
+    if (now - (S.camSyncAt || 0) > 150) { S.camSyncAt = now; syncCamPreview(); }
     const ready = cameraReady();
     if (!ready) { if (S.camOn) drawPreview(null); return; }
     // v41: 画面停帧看门狗 —— 个别 WebView 的 MediaStream 会停止推进, 重新 play() 让预览与识别恢复
@@ -13789,7 +13833,7 @@ function frame(now) {
   setModelStatus("未加载");
   setMode(ST.TREE);
   watchIntro();
-  console.log("[M3] tree-flow interaction-module v41 ready — mobile HUD class, oriented frame source, CPU fallback");
+  console.log("[M3] tree-flow interaction-module v43 ready — black skeleton window, aligned landmarks, CPU fallback");
 })();
   </script>
   <!-- ============ [M3][结束] interaction-module ============ -->

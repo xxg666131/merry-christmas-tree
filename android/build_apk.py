@@ -17,7 +17,7 @@
 用法：
   python build_apk.py                    构建 dist/MerryChristmasTree-1.8.apk
   python build_apk.py --init-key         生成自己的发布密钥到 android/keys/（已被 .gitignore 忽略）
-  python build_apk.py --version-code 10 --version-name 1.9 --out dist/xxx.apk
+  python build_apk.py --version-code 12 --version-name 2.1 --out dist/xxx.apk
 """
 import argparse
 import glob
@@ -169,8 +169,8 @@ def dex_class_defs(path):
 def main():
     ap = argparse.ArgumentParser(description="Merry Christmas Tree APK builder")
     ap.add_argument("--out", help="输出 APK 路径（默认 dist/MerryChristmasTree-<version-name>.apk）")
-    ap.add_argument("--version-code", type=int, default=9)
-    ap.add_argument("--version-name", default="1.8")
+    ap.add_argument("--version-code", type=int, default=11)
+    ap.add_argument("--version-name", default="2.0")
     ap.add_argument("--min-sdk", default="21")
     ap.add_argument("--target-sdk", default="33")
     ap.add_argument("--init-key", action="store_true", help="生成发布签名密钥后退出")
