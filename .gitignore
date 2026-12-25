@@ -1,0 +1,23 @@
+# 构建中间产物
+android/build/
+android/__pycache__/
+__pycache__/
+*.pyc
+
+# 运行时下载的 MediaPipe 离线资源（约 27MB，由 fetch_mediapipe.py 生成）
+android/assets/www/mediapipe/
+
+# 本机签名密钥与密码，绝对不要提交
+android/keys/
+*.keystore
+*.jks
+*.p12
+*.pem
+# 例外: 发布签名公钥证书必须随仓库公开, 用于验证 APK 签名出处
+!release-cert.pem
+*.key
+
+# 安装包等二进制产物不进 git 历史，请作为 GitHub Releases 附件发布
+dist/
+*.apk
+*.idsig
